@@ -7,15 +7,11 @@ import {
   getCellFormats,
   getCellId,
   getCopyTd,
-  getCorrectCellBlot
+  getCorrectCellBlot,
 } from '../utils';
 import TableHeader from './header';
 import { ListContainer } from './list';
-import {
-  CELL_ATTRIBUTE,
-  CELL_DEFAULT_WIDTH,
-  DEVIATION
-} from '../config';
+import { CELL_ATTRIBUTE, CELL_DEFAULT_WIDTH, DEVIATION } from '../config';
 
 const Block = Quill.import('blots/block') as typeof BlockBlot;
 const Container = Quill.import('blots/container') as typeof ContainerBlot;
@@ -32,6 +28,7 @@ class TableCellBlock extends Block {
   parent: TableCell;
 
   static create(value: string) {
+    console.log('----====> TableCellBlock.create', value);
     const node = super.create();
     if (value) {
       node.setAttribute('data-cell', value);
@@ -42,6 +39,7 @@ class TableCellBlock extends Block {
   }
 
   format(name: string, value: string | Props) {
+    console.log('----> TableCellBlock.format', name, value);
     const cellId = this.formats()[this.statics.blotName];
     if (name === TableCell.blotName && value) {
       this.wrap(TableRow.blotName);
@@ -52,6 +50,7 @@ class TableCellBlock extends Block {
     } else if (name === TableContainer.blotName) {
       this.wrap(name, value);
     } else if (name === 'header') {
+      console.log('----====> replaceWith', name, value);
       return this.replaceWith('table-header', { cellId, value });
     } else if (name === 'table-header' && value) {
       this.wrapTableCell(this.parent);
@@ -112,10 +111,18 @@ class TableCell extends Container {
       this.next.children.head != null &&
       this.next.children.head.formats
     ) {
-      const thisHead = this.children.head.formats()[this.children.head.statics.blotName];
-      const thisTail = this.children.tail.formats()[this.children.tail.statics.blotName];
-      const nextHead = this.next.children.head.formats()[this.next.children.head.statics.blotName];
-      const nextTail = this.next.children.tail.formats()[this.next.children.tail.statics.blotName];
+      const thisHead =
+        this.children.head.formats()[this.children.head.statics.blotName];
+      const thisTail =
+        this.children.tail.formats()[this.children.tail.statics.blotName];
+      const nextHead =
+        this.next.children.head.formats()[
+          this.next.children.head.statics.blotName
+        ];
+      const nextTail =
+        this.next.children.tail.formats()[
+          this.next.children.tail.statics.blotName
+        ];
       const _thisHead = getCellId(thisHead);
       const _thisTail = getCellId(thisTail);
       const _nextHead = getCellId(nextHead);
@@ -128,7 +135,7 @@ class TableCell extends Container {
     }
     return false;
   }
-  
+
   static create(value: Props) {
     const node = super.create() as HTMLElement;
     const keys = Object.keys(value);
@@ -153,7 +160,7 @@ class TableCell extends Container {
     if (this.hasColgroup(domNode)) {
       delete formats['width'];
       if (formats['style']) {
-        (formats['style'] = formats['style'].replace(/width.*?;/g, ''));
+        formats['style'] = formats['style'].replace(/width.*?;/g, '');
       }
     }
     return formats;
@@ -192,12 +199,14 @@ class TableCell extends Container {
   }
 
   html() {
-    const reg = /<(ol)[^>]*><li[^>]* data-list="bullet">(?:.*?)<\/li><\/(ol)>/gi;
-    return this.domNode.outerHTML.replace(reg, (
-      match: string, $1: string, $2: string
-    ) => {
-      return match.replace($1, 'ul').replace($2, 'ul');
-    });
+    const reg =
+      /<(ol)[^>]*><li[^>]* data-list="bullet">(?:.*?)<\/li><\/(ol)>/gi;
+    return this.domNode.outerHTML.replace(
+      reg,
+      (match: string, $1: string, $2: string) => {
+        return match.replace($1, 'ul').replace($2, 'ul');
+      }
+    );
   }
 
   row() {
@@ -212,9 +221,11 @@ class TableCell extends Container {
   }
 
   setChildrenId(cellId: string) {
-    this.children.forEach((child: TableCellBlock | ListContainer | TableHeader) => {
-      child.domNode.setAttribute('data-cell', cellId);
-    });
+    this.children.forEach(
+      (child: TableCellBlock | ListContainer | TableHeader) => {
+        child.domNode.setAttribute('data-cell', cellId);
+      }
+    );
   }
 
   table(): TableContainer {
@@ -229,11 +240,13 @@ class TableCell extends Container {
 
   optimize(context?: unknown) {
     super.optimize(context);
-    
+
     this.children.forEach((child: TableCellAllowedChildren) => {
       if (child.next == null) return;
       const childFormats = getCellId(child.formats()[child.statics.blotName]);
-      const nextFormats = getCellId(child.next.formats()[child.next.statics.blotName]);
+      const nextFormats = getCellId(
+        child.next.formats()[child.next.statics.blotName]
+      );
       if (childFormats !== nextFormats) {
         const next = this.splitAfter(child);
         // @ts-expect-error
@@ -270,10 +283,18 @@ class TableRow extends Container {
       this.next.children.head != null &&
       this.next.children.head.formats
     ) {
-      const thisHead = this.children.head.formats()[this.children.head.statics.blotName];
-      const thisTail = this.children.tail.formats()[this.children.tail.statics.blotName];
-      const nextHead = this.next.children.head.formats()[this.next.children.head.statics.blotName];
-      const nextTail = this.next.children.tail.formats()[this.next.children.tail.statics.blotName];
+      const thisHead =
+        this.children.head.formats()[this.children.head.statics.blotName];
+      const thisTail =
+        this.children.tail.formats()[this.children.tail.statics.blotName];
+      const nextHead =
+        this.next.children.head.formats()[
+          this.next.children.head.statics.blotName
+        ];
+      const nextTail =
+        this.next.children.tail.formats()[
+          this.next.children.tail.statics.blotName
+        ];
       return (
         thisHead['data-row'] === thisTail['data-row'] &&
         thisHead['data-row'] === nextHead['data-row'] &&
@@ -424,11 +445,11 @@ class TableContainer extends Container {
   static tagName = 'TABLE';
 
   children: LinkedList<TableBody | TableTemporary | TableColgroup>;
-  
+
   colgroup() {
     // @ts-expect-error
     const [colgroup] = this.descendant(TableColgroup);
-    return colgroup || this.findChild('table-colgroup') as TableColgroup;
+    return colgroup || (this.findChild('table-colgroup') as TableColgroup);
   }
 
   deleteColumn(
@@ -461,40 +482,60 @@ class TableContainer extends Container {
     if (rows.length === body.children.length) {
       deleteTable();
     } else {
-      const weakMap: WeakMap<TableCell, { next: TableRow, rowspan: number }> = new WeakMap();
-      const columnCells: [TableRow, Props, TableCell | null, TableCell | null][] = [];
+      const weakMap: WeakMap<TableCell, { next: TableRow; rowspan: number }> =
+        new WeakMap();
+      const columnCells: [
+        TableRow,
+        Props,
+        TableCell | null,
+        TableCell | null
+      ][] = [];
       const keys: TableCell[] = [];
       const maxColumns = this.getMaxColumns(body.children.head.children);
       for (const row of rows) {
         const prev = this.getCorrectRow(row, maxColumns);
-        prev && prev.children.forEach((child: TableCell) => {
-          const rowspan = ~~child.domNode.getAttribute('rowspan') || 1;
-          if (rowspan > 1) {
-            const blotName = child.statics.blotName;
-            const [formats] = getCellFormats(child);
-            if (rows.includes(child.parent)) {
-              const next = child.parent?.next;
-              if (weakMap.has(child)) {
-                const { rowspan } = weakMap.get(child);
-                weakMap.set(child, { next, rowspan: rowspan - 1 });
+        prev &&
+          prev.children.forEach((child: TableCell) => {
+            const rowspan = ~~child.domNode.getAttribute('rowspan') || 1;
+            if (rowspan > 1) {
+              const blotName = child.statics.blotName;
+              const [formats] = getCellFormats(child);
+              if (rows.includes(child.parent)) {
+                const next = child.parent?.next;
+                if (weakMap.has(child)) {
+                  const { rowspan } = weakMap.get(child);
+                  weakMap.set(child, { next, rowspan: rowspan - 1 });
+                } else {
+                  weakMap.set(child, { next, rowspan: rowspan - 1 });
+                  keys.push(child);
+                }
               } else {
-                weakMap.set(child, { next, rowspan: rowspan - 1 });
-                keys.push(child);
+                child.replaceWith(blotName, {
+                  ...formats,
+                  rowspan: rowspan - 1,
+                });
               }
-            } else {
-              child.replaceWith(blotName, { ...formats, rowspan: rowspan - 1 });
             }
-          }
-        });
+          });
       }
       for (const prev of keys) {
         const [formats] = getCellFormats(prev);
         const { right: position, width } = prev.domNode.getBoundingClientRect();
         const { next, rowspan } = weakMap.get(prev);
-        this.setColumnCells(next, columnCells, { position, width }, formats, rowspan, prev);
+        this.setColumnCells(
+          next,
+          columnCells,
+          { position, width },
+          formats,
+          rowspan,
+          prev
+        );
       }
       for (const [row, formats, ref, prev] of columnCells) {
-        const cell = this.scroll.create(TableCell.blotName, formats) as TableCell;
+        const cell = this.scroll.create(
+          TableCell.blotName,
+          formats
+        ) as TableCell;
         prev.moveChildren(cell);
         const _cellId = cellId();
         cell.setChildrenId(_cellId);
@@ -543,17 +584,25 @@ class TableContainer extends Container {
     return prev;
   }
 
-  getInsertRow(prev: TableRow, ref: TableRow | null, offset: number, isTh?: boolean) {
+  getInsertRow(
+    prev: TableRow,
+    ref: TableRow | null,
+    offset: number,
+    isTh?: boolean
+  ) {
     const body = this.tbody();
     const thead = this.thead();
     if (
       (body == null || body.children.head == null) &&
       (thead == null || thead.children.head == null)
-    ) return;
+    )
+      return;
     const id = tableId();
     const blotName = isTh ? TableThRow.blotName : TableRow.blotName;
     const row = this.scroll.create(blotName) as TableRow;
-    const maxColumns = this.getMaxColumns((body || thead).children.head.children);
+    const maxColumns = this.getMaxColumns(
+      (body || thead).children.head.children
+    );
     const nextMaxColumns = this.getMaxColumns(prev.children);
     if (nextMaxColumns === maxColumns) {
       prev.children.forEach((child: TableCell) => {
@@ -575,7 +624,7 @@ class TableContainer extends Container {
             const [formats] = getCellFormats(child);
             child.replaceWith(child.statics.blotName, {
               ...formats,
-              rowspan: rowspan + 1
+              rowspan: rowspan + 1,
             });
           }
         } else {
@@ -589,7 +638,7 @@ class TableContainer extends Container {
   getMaxColumns(children: LinkedList<TableCell>) {
     return children.reduce((num: number, child: TableCell) => {
       const colspan = ~~child.domNode.getAttribute('colspan') || 1;
-      return num += colspan;
+      return (num += colspan);
     }, 0);
   }
 
@@ -600,7 +649,8 @@ class TableContainer extends Container {
     if (
       (body == null || body.children.head == null) &&
       (thead == null || thead.children.head == null)
-    ) return;
+    )
+      return;
     const columnCells: [TableRow, string, TableCell | null, null][] = [];
     const cols: [TableColgroup, TableCol | null][] = [];
     const rows = this.descendants(TableRow);
@@ -626,7 +676,10 @@ class TableContainer extends Container {
           if (Math.abs(correctLeft - position) <= DEVIATION) {
             cols.push([colgroup, col]);
             break;
-          } else if (Math.abs(correctRight - position) <= DEVIATION && !col.next) {
+          } else if (
+            Math.abs(correctRight - position) <= DEVIATION &&
+            !col.next
+          ) {
             cols.push([colgroup, null]);
             break;
           }
@@ -648,23 +701,36 @@ class TableContainer extends Container {
   }
 
   insertCol(colgroup: TableColgroup, ref: TableCol | null) {
-    const col = this.scroll.create(TableCol.blotName, { width: `${CELL_DEFAULT_WIDTH}` });
+    const col = this.scroll.create(TableCol.blotName, {
+      width: `${CELL_DEFAULT_WIDTH}`,
+    });
     colgroup.insertBefore(col, ref);
   }
 
-  insertColumnCell(row: TableRow | TableThRow, id: string, ref: TableCell | TableTh) {
+  insertColumnCell(
+    row: TableRow | TableThRow,
+    id: string,
+    ref: TableCell | TableTh
+  ) {
     if (!row) {
       const tbody = this.tbody();
       row = this.scroll.create(TableRow.blotName) as TableRow;
       tbody.insertBefore(row, null);
     }
     const colgroup = this.colgroup();
-    const formats = colgroup ? { 'data-row': id } : { 'data-row': id, width: `${CELL_DEFAULT_WIDTH}` };
+    const formats = colgroup
+      ? { 'data-row': id }
+      : { 'data-row': id, width: `${CELL_DEFAULT_WIDTH}` };
     const isTableRow = row.statics.blotName === TableRow.blotName;
     const cellBlotName = isTableRow ? TableCell.blotName : TableTh.blotName;
-    const blockBlotName = isTableRow ? TableCellBlock.blotName : TableThBlock.blotName;
+    const blockBlotName = isTableRow
+      ? TableCellBlock.blotName
+      : TableThBlock.blotName;
     const cell = this.scroll.create(cellBlotName, formats) as TableCell;
-    const cellBlock = this.scroll.create(blockBlotName, cellId()) as TableCellBlock;
+    const cellBlock = this.scroll.create(
+      blockBlotName,
+      cellId()
+    ) as TableCellBlock;
     cell.appendChild(cellBlock);
     row.insertBefore(cell, ref);
     cellBlock.optimize();
@@ -677,7 +743,8 @@ class TableContainer extends Container {
     if (
       (body == null || body.children.head == null) &&
       (thead == null || thead.children.head == null)
-    ) return;
+    )
+      return;
     const parent = isTh ? thead : body;
     const ref = isTh ? thead.children.at(index) : body.children.at(index);
     const prev = ref ? ref : body.children.at(index - 1);
@@ -685,16 +752,26 @@ class TableContainer extends Container {
     parent.insertBefore(correctRow, ref);
   }
 
-  insertTableCell(colspan: number, formats: Props, row: TableRow, isTh?: boolean) {
+  insertTableCell(
+    colspan: number,
+    formats: Props,
+    row: TableRow,
+    isTh?: boolean
+  ) {
     if (colspan > 1) {
       Object.assign(formats, { colspan });
     } else {
       delete formats['colspan'];
     }
     const cellBlotName = isTh ? TableTh.blotName : TableCell.blotName;
-    const blockBlotName = isTh ? TableThBlock.blotName : TableCellBlock.blotName;
+    const blockBlotName = isTh
+      ? TableThBlock.blotName
+      : TableCellBlock.blotName;
     const cell = this.scroll.create(cellBlotName, formats) as TableCell;
-    const cellBlock = this.scroll.create(blockBlotName, cellId()) as TableCellBlock;
+    const cellBlock = this.scroll.create(
+      blockBlotName,
+      cellId()
+    ) as TableCellBlock;
     cell.appendChild(cellBlock);
     row.appendChild(cell);
     cellBlock.optimize();
@@ -761,11 +838,11 @@ class TableContainer extends Container {
     const _className = this.domNode.getAttribute('class');
     const getClassName = (className: string) => {
       const classNames = (className || '').split(/\s+/);
-      if (!classNames.find(className => className === defaultClassName)) {
+      if (!classNames.find((className) => className === defaultClassName)) {
         classNames.unshift(defaultClassName);
       }
       return classNames.join(' ').trim();
-    }
+    };
     const setClass = (temporary: TableTemporary, _className: string) => {
       const className = temporary.domNode.getAttribute('data-class');
       if (className !== _className && _className != null) {
@@ -774,7 +851,7 @@ class TableContainer extends Container {
       if (!_className && !className) {
         temporary.domNode.setAttribute('data-class', defaultClassName);
       }
-    }
+    };
     if (!_temporary) {
       const container = this.prev;
       if (!container) return;
@@ -793,7 +870,7 @@ class TableContainer extends Container {
   private setColumnCells(
     row: TableRow,
     columnCells: [TableRow, Props | string, TableCell, TableCell][],
-    bounds: { position: number, width: number },
+    bounds: { position: number; width: number },
     formats?: Props,
     rowspan?: number,
     prev?: TableCell
@@ -814,11 +891,11 @@ class TableContainer extends Container {
       } else if (Math.abs(right - position) <= DEVIATION && !ref.next) {
         columnCells.push([row, props, null, prev]);
         break;
-      // rowspan > 1 (insertLeft, position + w is left)
+        // rowspan > 1 (insertLeft, position + w is left)
       } else if (Math.abs(left - position - width) <= DEVIATION) {
         columnCells.push([row, props, ref, prev]);
         break;
-      // rowspan > 1 (position between left and right, rowspan++)
+        // rowspan > 1 (position between left and right, rowspan++)
       } else if (position > left && position < right) {
         columnCells.push([null, props, ref, prev]);
         break;
@@ -830,7 +907,7 @@ class TableContainer extends Container {
   tbody() {
     // @ts-expect-error
     const [body] = this.descendant(TableBody);
-    return body || this.findChild('table-body') as TableBody;
+    return body || (this.findChild('table-body') as TableBody);
   }
 
   temporary() {
@@ -842,11 +919,16 @@ class TableContainer extends Container {
   thead() {
     // @ts-expect-error
     const [thead] = this.descendant(TableThead);
-    return thead || this.findChild('table-thead') as TableThead;
+    return thead || (this.findChild('table-thead') as TableThead);
   }
 }
 
-TableContainer.allowedChildren = [TableBody, TableThead, TableTemporary, TableColgroup];
+TableContainer.allowedChildren = [
+  TableBody,
+  TableThead,
+  TableTemporary,
+  TableColgroup,
+];
 TableBody.requiredContainer = TableContainer;
 TableThead.requiredContainer = TableContainer;
 TableTemporary.requiredContainer = TableContainer;
@@ -871,16 +953,12 @@ TableHeader.requiredContainer = TableCell;
 ListContainer.requiredContainer = TableCell;
 
 function cellId() {
-  const id = Math.random()
-    .toString(36)
-    .slice(2, 6);
+  const id = Math.random().toString(36).slice(2, 6);
   return `cell-${id}`;
 }
 
 function tableId() {
-  const id = Math.random()
-    .toString(36)
-    .slice(2, 6);
+  const id = Math.random().toString(36).slice(2, 6);
   return `row-${id}`;
 }
 
@@ -898,5 +976,5 @@ export {
   TableContainer,
   tableId,
   TableCol,
-  TableColgroup
+  TableColgroup,
 };

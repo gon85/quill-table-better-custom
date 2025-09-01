@@ -15,6 +15,7 @@ class TableHeader extends Header {
   parent: TableCell;
 
   static create(formats: Props) {
+    console.log('----====> TableHeader.create', formats);
     const { cellId, value } = formats;
     const node = super.create(value);
     node.setAttribute('data-cell', cellId);
@@ -22,6 +23,7 @@ class TableHeader extends Header {
   }
 
   format(name: string, value: string, isReplace?: boolean) {
+    console.log('----> TableHeader.format', name, value);
     if (name === 'header') {
       const _value = this.statics.formats(this.domNode).value;
       const cellId = this.domNode.getAttribute('data-cell');
@@ -72,8 +74,12 @@ class TableHeader extends Header {
   }
 }
 
-Quill.register({
-  'formats/table-header': TableHeader
-}, true);
+console.log('----> TableHeader register!!!');
+Quill.register(
+  {
+    'formats/table-header': TableHeader,
+  },
+  true
+);
 
 export default TableHeader;

@@ -8,25 +8,25 @@ module.exports = merge(commonConfig, {
   context: path.resolve(__dirname, '../src'),
   entry: {
     'quill-table-better.js': './quill-table-better.ts',
-    'quill-table-better': './assets/css/quill-table-better.scss'
+    'quill-table-better': './assets/css/quill-table-better.scss',
   },
-  output:{
+  output: {
     filename: '[name]',
     library: 'QuillTableBetter',
     libraryExport: 'default',
     libraryTarget: 'umd',
     path: path.resolve(__dirname, '../dist'),
-    clean: true
+    clean: true,
   },
   externals: {
-    'quill': {
+    quill: {
       commonjs: 'quill',
       commonjs2: 'quill',
       amd: 'quill',
-      root: 'Quill'
-    }
+      root: 'Quill',
+    },
   },
   optimization: {
-    minimize: true
-  }
+    minimize: true,
+  },
 });

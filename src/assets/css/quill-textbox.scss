@@ -1,0 +1,61 @@
+.ql-textbox {
+  border: 2px solid #e1e5e9;
+  border-radius: 6px;
+  padding: 12px;
+  margin: 12px 0;
+  background-color: #f8f9fa;
+  min-height: 60px;
+  position: relative;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: #007bff;
+    box-shadow: 0 2px 4px rgba(0, 123, 255, 0.1);
+  }
+
+  &:focus-within {
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+    background-color: #ffffff;
+  }
+
+  p {
+    margin: 0;
+    padding: 4px 0;
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+
+  // 빈 텍스트박스에 플레이스홀더 효과
+  &:empty::before {
+    content: '텍스트를 입력하세요...';
+    color: #6c757d;
+    font-style: italic;
+    pointer-events: none;
+  }
+}
+
+// 툴바 아이콘 스타일
+.ql-toolbar .ql-textbox {
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    background-image: url('../icon/textbox.svg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+}
+
+// 텍스트박스 임시 블록 (숨김)
+.ql-textbox-temporary {
+  display: none !important;
+}

@@ -17,15 +17,15 @@ import {
   TableContainer,
   tableId,
   TableCol,
-  TableColgroup
+  TableColgroup,
 } from './formats/table';
 import TableHeader from './formats/header';
 import { ListContainer } from './formats/list';
-import { 
+import {
   matchTable,
   matchTableCell,
   matchTableCol,
-  matchTableTemporary
+  matchTableTemporary,
 } from './utils/clipboard-matchers';
 import Language from './language';
 import CellSelection from './ui/cell-selection';
@@ -37,15 +37,17 @@ import TableToolbar from './modules/toolbar';
 import TableClipboard from './modules/clipboard';
 
 interface Options {
-  language?: string | {
-    name: string;
-    content: Props;
-  }
-  menus?: string[]
+  language?:
+    | string
+    | {
+        name: string;
+        content: Props;
+      };
+  menus?: string[];
   toolbarButtons?: {
     whiteList?: string[];
     singleWhiteList?: string[];
-  }
+  };
   toolbarTable?: boolean;
 }
 
@@ -60,9 +62,9 @@ class Table extends Module {
   tableMenus: TableMenus;
   tableSelect: TableSelect;
   options: Options;
-  
+
   static keyboardBindings: { [propName: string]: BindingObject };
-  
+
   static register() {
     Quill.register(TableCellBlock, true);
     Quill.register(TableCell, true);
@@ -75,11 +77,19 @@ class Table extends Module {
     Quill.register(TableContainer, true);
     Quill.register(TableCol, true);
     Quill.register(TableColgroup, true);
-    Quill.register({
-      [TableThBlock.blotName]: TableThBlock,
-      'modules/toolbar': TableToolbar,
-      'modules/clipboard': TableClipboard
-    }, true);
+
+    const TextboxModule = require('./quill-textbox').default;
+    TextboxModule.register();
+
+    Quill.register(
+      {
+        [TableThBlock.blotName]: TableThBlock,
+        'modules/toolbar': TableToolbar,
+        'modules/clipboard': TableClipboard,
+        'modules/textbox': TextboxModule,
+      },
+      true
+    );
   }
 
   constructor(quill: Quill, options: Options) {
@@ -107,7 +117,8 @@ class Table extends Module {
       table.domNode.querySelectorAll('td.ql-cell-focused, td.ql-cell-selected')
     );
     for (const td of selectedTds) {
-      td.classList && td.classList.remove('ql-cell-focused', 'ql-cell-selected');
+      td.classList &&
+        td.classList.remove('ql-cell-focused', 'ql-cell-selected');
     }
   }
 
@@ -178,7 +189,7 @@ class Table extends Module {
     let table: Element = null;
     const handleMouseMove = (e: MouseEvent) => {
       if (!table) table = (e.target as Element).closest('table');
-    }
+    };
 
     const handleMouseup = (e: MouseEvent) => {
       if (table) {
@@ -199,7 +210,7 @@ class Table extends Module {
       }
       this.quill.root.removeEventListener('mousemove', handleMouseMove);
       this.quill.root.removeEventListener('mouseup', handleMouseup);
-    }
+    };
 
     this.quill.root.addEventListener('mousemove', handleMouseMove);
     this.quill.root.addEventListener('mouseup', handleMouseup);
@@ -236,12 +247,12 @@ class Table extends Module {
       .delete(range.length)
       .concat(extraDelta)
       .insert('\n', { [TableTemporary.blotName]: { style } });
-    const delta = new Array(rows).fill(0).reduce(memo => {
+    const delta = new Array(rows).fill(0).reduce((memo) => {
       const id = tableId();
       return new Array(columns).fill('\n').reduce((memo, text) => {
         return memo.insert(text, {
           [TableCellBlock.blotName]: cellId(),
-          [TableCell.blotName]: { 'data-row': id }
+          [TableCell.blotName]: { 'data-row': id },
         });
       }, memo);
     }, base);
@@ -263,7 +274,7 @@ class Table extends Module {
       const tables = this.quill.scroll.descendants(TableContainer);
       if (!tables.length) return;
       const deleteTables: TableContainer[] = [];
-      tables.forEach(table => {
+      tables.forEach((table) => {
         const tbody = table.tbody();
         const thead = table.thead();
         if (!tbody && !thead) deleteTables.push(table);
@@ -309,10 +320,7 @@ class Table extends Module {
 
   private updateMenus(e: KeyboardEvent) {
     if (!this.cellSelection.selectedTds.length) return;
-    if (
-      e.key === 'Enter' ||
-      (e.ctrlKey && e.key === 'v')
-    ) {
+    if (e.key === 'Enter' || (e.ctrlKey && e.key === 'v')) {
       this.tableMenus.updateMenus();
     }
   }
@@ -352,13 +360,16 @@ const keyboardBindings = {
     handler(range: Range, context: Context) {
       const { line } = context;
       const { cellId } = line.parent.formats()[line.parent.statics.blotName];
-      const blot = line.replaceWith(TableCellBlock.blotName, cellId) as TableCellBlock;
+      const blot = line.replaceWith(
+        TableCellBlock.blotName,
+        cellId
+      ) as TableCellBlock;
       const tableModule = this.quill.getModule('table-better');
       const cell = getCorrectCellBlot(blot);
       cell && tableModule.cellSelection.setSelected(cell.domNode, false);
-    }
-  }
-}
+    },
+  },
+};
 
 function makeCellBlockHandler(key: string) {
   return {
@@ -372,11 +383,9 @@ function makeCellBlockHandler(key: string) {
       const blotName = line.prev?.statics.blotName;
       if (
         offset === 0 &&
-        (
-          blotName === ListContainer.blotName ||
+        (blotName === ListContainer.blotName ||
           blotName === TableCellBlock.blotName ||
-          blotName === TableHeader.blotName
-        )
+          blotName === TableHeader.blotName)
       ) {
         return removeLine.call(this, line, range);
       }
@@ -385,8 +394,8 @@ function makeCellBlockHandler(key: string) {
         return false;
       }
       return true;
-    }
-  }
+    },
+  };
 }
 
 // Prevent table default up and down keyboard events.
@@ -398,7 +407,7 @@ function makeTableArrowHandler(up: boolean) {
     format: ['table-cell', 'table-th'],
     handler() {
       return false;
-    }
+    },
   };
 }
 
@@ -416,8 +425,8 @@ function makeTableHeaderHandler(key: string) {
         const cellId = getCellId(line.formats()[line.statics.blotName]);
         line.replaceWith(TableCellBlock.blotName, cellId);
       }
-    }
-  }
+    },
+  };
 }
 
 function makeTableListHandler(key: string) {
@@ -428,10 +437,12 @@ function makeTableListHandler(key: string) {
     empty: true,
     handler(range: Range, context: Context) {
       const [line] = this.quill.getLine(range.index);
-      const cellId = getCellId(line.parent.formats()[line.parent.statics.blotName]);
-      line.replaceWith(TableCellBlock.blotName, cellId);      
-    }
-  }
+      const cellId = getCellId(
+        line.parent.formats()[line.parent.statics.blotName]
+      );
+      line.replaceWith(TableCellBlock.blotName, cellId);
+    },
+  };
 }
 
 function removeLine(line: Line, range: Range) {
